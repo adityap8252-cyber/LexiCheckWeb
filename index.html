@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LexiCheck — Professional Spell Checker</title>
+<meta name="description" content="Free offline spell checker — no API key, no server, no internet required.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="loading-logo">Lexi<em>Check</em></div>
+  <div class="loading-sub" id="load-msg">Loading dictionary…</div>
+  <div class="loading-progress"><div class="loading-fill" id="load-fill"></div></div>
+</div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M2 4h12M2 8h8M2 12h5" stroke="#1a1508" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="12" cy="11" r="3.2" fill="#1a1508"/>
+          <path d="M11 11l.8.8 1.6-1.6" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="logo-text">LexiCheck</span>
+    </a>
+    <span class="nav-badge">v3.0</span>
+    <span class="free-badge">100% Free · No API Key</span>
+    <div class="nav-right">
+      <div class="nav-stat">
+        <div class="nav-dot"></div>
+        <span id="session-count">0</span> checks today
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="shell">
+  <div class="hero">
+    <div class="hero-label"><span class="hero-label-line"></span>Professional NLP Spell Checker</div>
+    <h1>Write with <em>precision.</em><br>No key required.</h1>
+    <p class="hero-sub">
+      Powered by Hunspell — the same engine used by Firefox, LibreOffice, and macOS.
+      Runs entirely in your browser, completely offline.
+    </p>
+    <div class="hero-pills">
+      <span class="pill green"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 6.5l2.5 2.5 5.5-5.5"/></svg>No API key needed</span>
+      <span class="pill green"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 2v8M2 6h8"/></svg>Works offline</span>
+      <span class="pill"><svg viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5" opacity=".3"/><circle cx="6" cy="6" r="2"/></svg>Hunspell dictionary</span>
+      <span class="pill"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg>Edit distance ranking</span>
+      <span class="pill"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 9l3-3 2 2 3-4"/></svg>Accuracy metrics</span>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div style="display:flex;flex-direction:column;gap:1rem">
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Input</span>
+          <div class="panel-actions">
+            <button class="toolbar-btn" onclick="loadSample()">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg>
+              Load sample
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button class="toolbar-btn btn-primary" id="check-btn" onclick="checkSpelling()">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 6.5l2.5 2.5 5.5-5.5"/></svg>
+            Check spelling
+          </button>
+
+          <div class="toolbar-sep"></div>
+
+          <button class="toolbar-btn" onclick="fixAll()">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg>
+            Fix all
+          </button>
+
+          <button class="toolbar-btn" onclick="ignoreAll()">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="4"/><path d="M4 4l4 4M8 4l-4 4"/></svg>
+            Ignore all
+          </button>
+
+          <div class="toolbar-sep"></div>
+
+          <button class="toolbar-btn btn-danger" onclick="clearAll()">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h8M4 3V2h4v1M5 5v4M7 5v4M3 3l.5 7h5l.5-7"/></svg>
+            Clear
+          </button>
+        </div>
+
+        <div class="loading-bar" id="loading-bar"><div class="loading-bar-fill"></div></div>
+
+        <textarea id="editor"
+          placeholder="Type or paste text here…&#10;&#10;Try: &quot;Ths documnt contians sevral speling erors.&quot;"
+          oninput="updateWordCount()"
+          onkeydown="if((e=event).ctrlKey&&e.key==='Enter')checkSpelling()"></textarea>
+
+        <div class="editor-footer">
+          <span class="word-count" id="word-count">0 words · 0 chars</span>
+          <span class="shortcut-hint">
+            <span class="shortcut-key">Ctrl</span>+<span class="shortcut-key">Enter</span> to check
+          </span>
+        </div>
+
+        <div class="status-bar">
+          <div class="status-dot ready" id="status-dot"></div>
+          <span id="status-text">Ready</span>
+          <span id="proc-time" style="margin-left:auto;color:var(--text3)"></span>
+        </div>
+      </div>
+
+      <div class="panel" id="output-panel">
+        <div class="panel-header">
+          <span class="panel-title">Annotated output</span>
+          <div class="panel-actions">
+            <button class="toolbar-btn" onclick="copyPlain()">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="7" height="7" rx="1"/><path d="M8 4V2H1v7h2"/></svg>
+              Copy plain
+            </button>
+            <button class="toolbar-btn" onclick="copyFixed()">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6.5l2.5 2.5 5.5-5.5"/></svg>
+              Copy fixed
+            </button>
+          </div>
+        </div>
+
+        <div id="output-content"></div>
+
+        <div class="export-row">
+          <button class="export-btn" onclick="exportTxt()">Export .txt</button>
+          <button class="export-btn" onclick="exportJson()">Export .json</button>
+          <button class="export-btn" onclick="exportCsv()">Export .csv</button>
+          <button class="export-btn" onclick="exportHtml()">Export .html</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="side-stack">
+
+      <div class="panel" id="accuracy-panel" style="display:none">
+        <div class="panel-header"><span class="panel-title">Accuracy score</span></div>
+        <div class="accuracy-wrap">
+          <div class="ring-container">
+            <svg class="ring-svg" viewBox="0 0 100 100">
+              <circle class="ring-bg" cx="50" cy="50" r="45"/>
+              <circle class="ring-fill" id="ring-fill" cx="50" cy="50" r="45"/>
+            </svg>
+            <div class="ring-label">
+              <span class="ring-pct" id="ring-pct">—</span>
+              <span class="ring-sub">accuracy</span>
+            </div>
+          </div>
+          <span class="accuracy-title" id="accuracy-label">Awaiting analysis</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-cell"><div class="stat-label-sm">Words</div><div class="stat-val-lg" id="s-words">0</div></div>
+          <div class="stat-cell"><div class="stat-label-sm">Errors</div><div class="stat-val-lg bad" id="s-errors">0</div></div>
+          <div class="stat-cell"><div class="stat-label-sm">Corrected</div><div class="stat-val-lg good" id="s-fixed">0</div></div>
+          <div class="stat-cell"><div class="stat-label-sm">Ignored</div><div class="stat-val-lg" id="s-ignored">0</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="tab-bar">
+          <button class="tab active" onclick="switchTab('errors',this)">Errors</button>
+          <button class="tab" onclick="switchTab('nlp',this)">NLP metrics</button>
+          <button class="tab" onclick="switchTab('history',this)">History</button>
+        </div>
+
+        <div class="tab-content active" id="tab-errors">
+          <div class="error-list-wrap">
+            <div class="error-list-title">Error list <span class="count" id="err-count-badge">0</span></div>
+            <div id="error-list"><span style="font-size:12px;color:var(--text3)">Run a check to see errors here.</span></div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-nlp">
+          <div class="nlp-card">
+            <div class="nlp-row"><span class="nlp-key">Engine</span><span class="nlp-val">Hunspell (browser)</span></div>
+            <div class="nlp-row"><span class="nlp-key">Dictionary</span><span class="nlp-val">en-US (140k words)</span></div>
+            <div class="nlp-row"><span class="nlp-key">Algorithm</span><span class="nlp-val">Levenshtein</span></div>
+            <div class="nlp-row"><span class="nlp-key">Suggestions/word</span><span class="nlp-val">5</span></div>
+            <div class="nlp-row"><span class="nlp-key">Unique tokens</span><span class="nlp-val" id="nlp-tokens">—</span></div>
+            <div class="nlp-row"><span class="nlp-key">Avg word length</span><span class="nlp-val" id="nlp-avglen">—</span></div>
+            <div class="nlp-row"><span class="nlp-key">Sentences</span><span class="nlp-val" id="nlp-sents">—</span></div>
+            <div class="nlp-row"><span class="nlp-key">Error rate</span><span class="nlp-val" id="nlp-errrate">—</span></div>
+            <div class="nlp-row"><span class="nlp-key">Processing time</span><span class="nlp-val" id="nlp-proctime">—</span></div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-history">
+          <div class="history-wrap">
+            <div id="history-list">
+              <div style="font-size:12px;color:var(--text3);text-align:center;padding:16px 0">
+                No checks yet.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Typo.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/typo-js@1.2.2/typo.js"></script>
+
+<!-- Your JS files -->
+<script src="js/app.js"></script>
+<script src="js/dictionary.js"></script>
+<script src="js/spellcheck.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/history.js"></script>
+<script src="js/export.js"></script>
+
+</body>
+</html>
